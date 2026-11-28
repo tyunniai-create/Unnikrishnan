@@ -812,7 +812,6 @@ export async function ensureDatabaseSeeded() {
 
     seeded = true;
   } catch (err) {
-    console.error('Database seeding encountered an error:', err);
-    throw err;
+    throw new Error('Database initialization unavailable.', { cause: err });
   }
 }

@@ -85,24 +85,36 @@ import { memoryApiRouter } from './memory-api.ts';
 export const apiRouter = express.Router();
 
 let storageMode: 'UNKNOWN' | 'POSTGRES' | 'MEMORY' = 'UNKNOWN';
+let initPromise: Promise<'POSTGRES' | 'MEMORY'> | null = null;
+
+async function resolveStorageMode(): Promise<'POSTGRES' | 'MEMORY'> {
+  if (storageMode !== 'UNKNOWN') return storageMode;
+  if (!initPromise) {
+    initPromise = (async () => {
+      if (!process.env.SQL_HOST || !process.env.SQL_DB_NAME || !process.env.SQL_USER) {
+        storageMode = 'MEMORY';
+        return storageMode;
+      }
+      try {
+        await ensureDatabaseSeeded();
+        storageMode = 'POSTGRES';
+        return storageMode;
+      } catch {
+        storageMode = 'MEMORY';
+        return storageMode;
+      }
+    })();
+  }
+  return initPromise;
+}
 
 // Ensure initial catalog & engineering parameters exist lazily on first API request
 apiRouter.use(async (req, res, next) => {
-  if (storageMode === 'MEMORY') {
+  const mode = await resolveStorageMode();
+  if (mode === 'MEMORY') {
     return memoryApiRouter(req, res, next);
   }
-  if (storageMode === 'POSTGRES') {
-    return next();
-  }
-  try {
-    await ensureDatabaseSeeded();
-    storageMode = 'POSTGRES';
-    return next();
-  } catch (err) {
-    console.warn('Cloud SQL unavailable in current environment; activating server-side workspace store:', err instanceof Error ? err.message : err);
-    storageMode = 'MEMORY';
-    return memoryApiRouter(req, res, next);
-  }
+  return next();
 });
 
 // Helper: load current DB engineering config, pricing profile, price master, and quantity rules
