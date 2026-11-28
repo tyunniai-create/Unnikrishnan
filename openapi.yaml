@@ -1,0 +1,437 @@
+openapi: 3.1.0
+info:
+  title: SOLAS BA Cascade Estimator API
+  version: 1.0.0
+  description: >
+    Server-side engineering calculation, confidential pricing, RBAC quotation workflow,
+    and flattened PDF generation API for Saudi Aramco Specification Breathing Air Cascade Systems.
+    All pricing formulas, unit landed costs, mark-ups, and gross profit remain strictly server-side.
+servers:
+  - url: http://localhost:3000
+    description: Local / Preview Server
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: HMAC-SHA256 session token or Firebase ID token passed via Authorization header.
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/health:
+    get:
+      summary: Service health check
+      security: []
+      responses:
+        "200":
+          description: Service is running
+
+  /api/verify/{hash}:
+    get:
+      summary: Public PDF authenticity verification by SHA-256 hash
+      security: []
+      parameters:
+        - name: hash
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verification result with quotation number, type, and issuance timestamp
+        "404":
+          description: Hash not recognized
+
+  /api/auth/status:
+    get:
+      summary: Check whether initial Super Admin bootstrap is required
+      security: []
+      responses:
+        "200":
+          description: Bootstrap status and company metadata
+
+  /api/auth/bootstrap-admin:
+    post:
+      summary: First-run creation of the initial Super Admin account
+      security: []
+      responses:
+        "201":
+          description: Super Admin created; returns TOTP 2FA enrollment secret and QR code
+        "409":
+          description: System already initialized
+
+  /api/auth/login:
+    post:
+      summary: Authenticate with email and password (enforces lockout and TOTP 2FA for Admin/Pricing)
+      security: []
+      responses:
+        "200":
+          description: Session token or 2FA challenge/enrollment payload
+        "401":
+          description: Invalid credentials
+        "423":
+          description: Account temporarily locked after repeated failures
+
+  /api/auth/totp/verify:
+    post:
+      summary: Verify 6-digit RFC 6238 TOTP code to activate 2FA or complete login
+      security: []
+      responses:
+        "200":
+          description: Authenticated session token and user profile
+
+  /api/auth/me:
+    get:
+      summary: Fetch current authenticated user profile
+      responses:
+        "200":
+          description: Current user object
+
+  /api/auth/logout:
+    post:
+      summary: Revoke active session token
+      responses:
+        "200":
+          description: Logged out
+
+  /api/dashboard:
+    get:
+      summary: Role-scoped executive and operational KPIs
+      responses:
+        "200":
+          description: Counts, pipeline values, and recent quotations (cost/margin fields restricted to Admin/Pricing)
+
+  /api/calculate/preview:
+    post:
+      summary: Run server-side technical sizing and pricing preview without persisting
+      responses:
+        "200":
+          description: Role-scoped calculation preview (zero cost/markup/GP for Sales/Viewer)
+
+  /api/quotations:
+    get:
+      summary: List quotations with search and status filters
+      responses:
+        "200":
+          description: List of role-scoped quotation summaries
+    post:
+      summary: Create a new quotation and compute full server-side BOQ
+      responses:
+        "201":
+          description: Created quotation DTO
+
+  /api/quotations/{id}:
+    get:
+      summary: Retrieve full quotation details (role-scoped DTO)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: SalesQuotationDTO or AdminQuotationDTO
+    patch:
+      summary: Update draft/pending quotation inputs and recalculate on server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated quotation DTO
+
+  /api/quotations/{id}/revisions:
+    post:
+      summary: Clone an existing quotation as the next sequential revision (Rev 1, Rev 2...)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "201":
+          description: Newly created revision DTO
+
+  /api/quotations/{id}/compare/{otherId}:
+    get:
+      summary: Side-by-side comparison of two quotation revisions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: otherId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Structured input, technical, and commercial diffs
+
+  /api/quotations/{id}/status:
+    post:
+      summary: Advance quotation workflow status (SUBMIT, APPROVE, REJECT, MARK_SENT, REOPEN)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated quotation DTO
+
+  /api/quotations/{id}/lines/{lineId}/override:
+    patch:
+      summary: Override BOQ line quantity with mandatory reason (SUPER_ADMIN / PRICING_MANAGER only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: lineId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Recalculated AdminQuotationDTO
+        "403":
+          description: Forbidden for non-admin/pricing roles
+
+  /api/quotations/{id}/pdf/{type}:
+    get:
+      summary: Generate and download server-side flattened PDF or ZIP bundle
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: type
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [technical, commercial, combined, internal-cost, zip]
+        - name: password
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: showUnitPrices
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Binary application/pdf or application/zip stream
+        "403":
+          description: Forbidden when non-admin requests internal-cost
+
+  /api/quotations/{id}/email:
+    post:
+      summary: Email customer PDF attachments directly via configured SMTP server
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Email dispatch receipt (audit logged)
+
+  /api/customers:
+    get:
+      summary: List customer directory
+      responses:
+        "200":
+          description: Customer list
+    post:
+      summary: Create customer record
+      responses:
+        "201":
+          description: Created customer
+
+  /api/customers/{id}:
+    patch:
+      summary: Update customer record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated customer
+
+  /api/price-master:
+    get:
+      summary: Retrieve categories and SKU Price Master (SUPER_ADMIN / PRICING_MANAGER only)
+      responses:
+        "200":
+          description: Categories and items with landed costs and mark-ups
+        "403":
+          description: Forbidden
+
+  /api/price-master/items:
+    post:
+      summary: Create a new Price Master SKU (SUPER_ADMIN / PRICING_MANAGER only)
+      responses:
+        "201":
+          description: Created SKU
+
+  /api/price-master/items/{id}:
+    patch:
+      summary: Update SKU price/mark-up and record history entry (SUPER_ADMIN / PRICING_MANAGER only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated SKU
+
+  /api/price-master/items/{id}/history:
+    get:
+      summary: Retrieve chronological price/mark-up change history for a SKU
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Price history list
+
+  /api/price-master/import-csv:
+    post:
+      summary: Bulk upsert Price Master SKUs from CSV text (SUPER_ADMIN / PRICING_MANAGER only)
+      responses:
+        "200":
+          description: Import summary count
+
+  /api/admin/rules:
+    get:
+      summary: Retrieve engineering manifold locations, regulator rules, and BOQ quantity rules (SUPER_ADMIN / PRICING_MANAGER only)
+      responses:
+        "200":
+          description: Engineering & quantity rules payload
+
+  /api/admin/rules/manifolds/{id}:
+    patch:
+      summary: Update common manifold location rule (SUPER_ADMIN only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated manifold rule
+
+  /api/admin/rules/regulators/{id}:
+    patch:
+      summary: Update regulator rule (SUPER_ADMIN only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated regulator rule
+
+  /api/admin/rules/quantities/{id}:
+    patch:
+      summary: Update BOQ quantity rule (SUPER_ADMIN / PRICING_MANAGER only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated quantity rule
+
+  /api/admin/settings:
+    get:
+      summary: Retrieve global engineering constants, cost factors, and branding settings (SUPER_ADMIN / PRICING_MANAGER)
+      responses:
+        "200":
+          description: System settings record
+    patch:
+      summary: Update global settings and branding (SUPER_ADMIN only)
+      responses:
+        "200":
+          description: Updated settings record
+
+  /api/admin/users:
+    get:
+      summary: List all application users (SUPER_ADMIN only)
+      responses:
+        "200":
+          description: User list
+    post:
+      summary: Provision a new user with assigned role (SUPER_ADMIN only)
+      responses:
+        "201":
+          description: Created user
+
+  /api/admin/users/{id}:
+    patch:
+      summary: Update user role, active status, unlock account, or reset TOTP (SUPER_ADMIN only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Updated user
+
+  /api/admin/audit-logs:
+    get:
+      summary: Query immutable append-only audit trail (SUPER_ADMIN only)
+      responses:
+        "200":
+          description: Audit log entries

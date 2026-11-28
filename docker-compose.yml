@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${SQL_DB_NAME:-solas_ba_estimator}
+      POSTGRES_USER: ${SQL_USER:-solas_app}
+      POSTGRES_PASSWORD: ${SQL_PASSWORD:-change_me_strong_password}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SQL_USER:-solas_app} -d ${SQL_DB_NAME:-solas_ba_estimator}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    image: node:22-alpine
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      APP_URL: ${APP_URL:-https://ba-estimator.example.com}
+      SQL_HOST: db
+      SQL_PORT: 5432
+      SQL_DB_NAME: ${SQL_DB_NAME:-solas_ba_estimator}
+      SQL_USER: ${SQL_USER:-solas_app}
+      SQL_PASSWORD: ${SQL_PASSWORD:-change_me_strong_password}
+      SQL_ADMIN_USER: ${SQL_ADMIN_USER:-solas_app}
+      SQL_ADMIN_PASSWORD: ${SQL_ADMIN_PASSWORD:-change_me_strong_password}
+      SESSION_SECRET: ${SESSION_SECRET:-replace_with_64_char_random_secret}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+    command: sh -c "npm ci && npm run build && npx drizzle-kit push --config=src/db/drizzle.config.ts && npx tsx server.ts"
+
+volumes:
+  pg_data:

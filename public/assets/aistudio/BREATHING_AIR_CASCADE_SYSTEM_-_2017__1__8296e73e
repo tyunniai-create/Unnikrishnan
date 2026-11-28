@@ -1,0 +1,66 @@
+,"SOLAS MARINE SERVICES GROUP
+BREATHING AIR CASCADE SYSTEM - SAUDI ARAMCO SPECIFICATION - 2012 - OFFSHORE
+CALCULATIO SHEET",,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,Number of Person on Board (POB),,,,,108,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,Port Side Crane,,,,,1,,,SCBA = ESCAPE CALCULATION,,,,,,,
+,Stbd. Side Crane,,,,,1,,,30Minute SCBA With Communication - Standard,,,,,,18,
+,Fwd. Side Crane,,,,,1,,,30Minute SCBA Without Communication - Standard,,,,,,18,
+,,,,,,,,,,,,,,,,
+,Port Muster Station # 1,,, POB of Station ,,108,,,15Minute ESCAPE With Communication - Standard,,,,,,5,
+,Port Muster Station # 2,,, POB of Station ,,108,,,15Minute ESCAPE Without Communication - Standard,,,,,,31,
+,Stbd. Muster Station # 1,,, POB of Station ,,0,,,15Minute ESCAPE Without Communication - POB,,,,,,108,
+,Stbd. Muster Station # 2,,, POB of Station ,,0,,,15Minute ESCAPE Without Communication - POB - Schedule G,,,,,,135.00,
+,Fwd. Muster Station # 1,,, POB of Station ,,0,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,Port Life Boat # 1,, POB of Life Boat ,,,52,Quantity,2, Total Life Boat Capacity ,,,104,,,,
+,Port Life Boat # 2,, POB of Life Boat ,,,52,Quantity,2, Total Life Boat Capacity ,,,104,,,,
+,Stbd. Life Boat # 1,, POB of Life Boat ,,,0,Quantity,0, Total Life Boat Capacity ,,,0,,,,
+,Stbd. Life Boat # 2,, POB of Life Boat ,,,0,Quantity,0, Total Life Boat Capacity ,,,0,,,,
+,Fwd. Life Boat # 1,, POB of Life Boat ,,,0,Quantity,0, Total Life Boat Capacity ,,,0,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,If POB Less than 100,,,,,,,If POB More than 100,,,,,,,,
+,Person on Board,,,,,  100 ,,Person on Board,,,,,  108 ,,,
+,Air Consumption (Liter/Min),,,,,  100 ,,Air Consumption (Liter/Min),,,,,  100 ,,,
+,Duration (Min),,,,,  60 ,,Duration (Min),,,,,  60 ,,,
+,Total Air Required (POB More thank 100),,,,,"  600,000 ",,Total Air Required (POB Less thank 100),,,,,"  648,000 ",,,
+,BA Cylinders Required if 50Lit x 300Bar Used,,,,,  40 ,,BA Cylinders Required if 50Lit x 300Bar Used,,,,,  43.20 ,,,
+,BA Cylinders Required if 50Lit x 250Bar Used,,,,,  48 ,,BA Cylinders Required if 50Lit x 250Bar Used,,,,,  51.84 ,,,
+,,,,,,,,,,,,,,,,
+,Common Manifold,,,,,,,,,Regulators,,,,,,
+,Quantity,Location,,,,Outlets,Total Outlets,,,No of Reg.,Location,,,,Quantity,Total Regulators
+,4,Drill Floor,,,,4,16,,,7,One Outlet Regulator for Manifolds,,,,1,7
+,3,Derrickman’s Position,,,,1,3,,,3,One Outlet Regulator for Cranes,,,,1,3
+,3,Mud pit Room,,,,2,6,,,2,Two Outlet Regulator for Manifolds,,,,2,4
+,3,Engine Room,,,,2,6,,,2,Four Outlet Regulator for Manifolds,,,,2,4
+,2,Stabbing Board,,,,1,2,,,,Muster Station Port,,,,,0
+,3,Pump Room,,,,2,6,,,,Muster Station Stbd.,,,,,0
+,4,Shale Shaker Room,,,,1,4,,,,Muster Station Fwd.,,,,,0
+,4,Mud Mixing Area,,,,1,4,,,,Port Life Boat,,,,,0
+,6,Radio Room,,,,1,6,,,,Stbd. Life Boat,,,,,0
+,4,Cement Room,,,,1,4,,,,Fwd. Life Boat,,,,,0
+,2,Port Crane Cabin,,,,1,2,,,,Muster Station Port (As per Schedule G),,,,,0
+,2,Stbd. Crane Cabin,,,,1,2,,,,Muster Station Stbd. (As per Schedule G),,,,,0
+,2,Fwd. Crane Cabin,,,,1,2,,,,Muster Station Fwd. (As per Schedule G),,,,,0
+,Total Common Outlets,,,,,,63,,,Total Common Outlets,,,,,,18
+,,,,,,,,,,,,,,,,
+,Muster Station Manifold,,,,,,,,If Schedule G to be Considered,,,,,,,
+,10,Port Side Muster Station,,,,10,100,,25%,  25.00 ,125,,,,,
+,10,Stbd. Side Muster Station,,,,10,100,,25%,  25.00 ,125,,,,,
+,10,Fwd. Side Muster Station,,,,10,100,,25%,  25.00 ,125,,,,,
+,Total Muster Station Outlets,,,,,,300,,,,375,,,,,
+,,,,,,,,,,,,,,,,
+,Life Boats Manifold,,,,,,,,,,,,,,,
+,208,Port Side Life Boat,,,,1,208,,,,,,,,,
+,0,Stbd. Side Life Boat,,,,1,0,,,,,,,,,
+,0,Fwd. Side Life Boat,,,,1,0,,,,,,,,,
+,Total Crane Outlets,,,,,,208,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,TOTAL OUTLETS EXCLUDING SCHEDULE-G,,,,,,571,,,,,,,,,
+,TOTAL OUTLETS INCLUDING SCHEDULE-G,,,,,,,,,,646,,,,,

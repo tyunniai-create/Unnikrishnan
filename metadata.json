@@ -1,0 +1,8 @@
+{
+  "name": "SOLAS BA Cascade Estimator",
+  "description": "Secure offshore Breathing Air (BA) Cascade System estimation, Saudi Aramco specification technical calculation, server-side pricing, and branded PDF quotation platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
